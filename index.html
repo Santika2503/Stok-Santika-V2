@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stok Barang Santika Pro - Dashboard v3.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Library QR/Barcode Scanner -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+:root {
+  --warna-utama: #2563eb;
+  --warna-utama-hover: #1d4ed8;
+  --warna-latar: #f8fafc;
+  --warna-kartu: #ffffff;
+  --warna-teks: #0f172a;
+  --warna-teks-muting: #64748b;
+  --warna-batas: #e2e8f0;
+  --gambar-latar: none;
+  --buram-latar: 0.85;
+}
+
+body{
+  font-family: 'Inter', sans-serif;
+  background: var(--gambar-latar) center/cover no-repeat, var(--warna-latar);
+  background-attachment: fixed;
+  margin: 0;
+  padding: 12px;
+  color: var(--warna-teks);
+  transition: background 0.3s ease, color 0.3s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media(min-width: 768px) {
+  body { padding: 25px; }
+}
+
+.latar-buram{
+  background-color: rgba(248, 250, 252, var(--buram-latar));
+  min-height: 100vh;
+  padding: 10px 0;
+  border-radius: 16px;
+}
+
+.wadah{
+  max-width: 1100px;
+  margin: auto;
+  padding: 0 8px;
+}
+
+h1{
+  font-family: 'Bebas Neue', cursive;
+  color: var(--warna-teks);
+  text-align: center;
+  margin-top: 10px;
+  margin-bottom: 20px;
+  font-size: 42px;
+  letter-spacing: 2px;
+}
+
+.card{
+  background: var(--warna-kartu);
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--warna-batas);
+}
+
+.card h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--warna-teks);
+  margin-top: 0;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--warna-batas);
+  padding-bottom: 8px;
+}
+
+/* Susunan Tata Letak Grid Utama */
+.layout-tengah {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media(min-width: 850px) {
+  .layout-tengah {
+    grid-template-columns: 1.2fr 0.8fr;
+  }
+}
+
+.grid-statistik{
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media(min-width: 768px) {
+  .grid-statistik {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.stat{
+  text-align: center;
+  padding: 14px;
+  margin-bottom: 0;
+}
+.stat h3 {
+  margin: 0 0 2px 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--warna-utama);
+}
+.stat div {
+  font-size: 11px;
+  color: var(--warna-teks-muting);
+  font-weight: 500;
+}
+
+/* Form Tata Letak */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.form-group label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--warna-teks-muting);
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+input, select, textarea{
+  width: 100%;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--warna-batas);
+  border-radius: 8px;
+  background: var(--warna-kartu);
+  color: var(--warna-teks);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--warna-utama);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+button{
+  padding: 10px 14px;
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  margin-right: 4px;
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+button:hover {
+  opacity: 0.95;
+  transform: translateY(-1px);
+}
+
+.btn-simpan{background: #10b981; color: white;}
+.btn-batal{background: #64748b; color: white;}
+.btn-edit{background: var(--warna-utama); color: white;}
+.btn-hapus{background: #ef4444; color: white;}
+.btn-cetak{background: #8b5cf6; color: white;}
+
+.btn-aksi-stok{
+  padding: 2px 8px; 
+  font-size: 13px; 
+  font-weight: 700;
+  margin: 0;
+  border-radius: 6px;
+}
+.btn-plus{background: #10b981; color: white;}
+.btn-minus{background: #f97316; color: white;}
+
+/* List Barang */
+.item{
+  display: flex;
+  gap: 14px;
+  border-bottom: 1px solid var(--warna-batas);
+  padding: 14px 0;
+  align-items: flex-start;
+}
+.item:last-child { border-bottom: none; }
+
+img{
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--warna-batas);
+  background: #f1f5f9;
+}
+
+.item-info-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.item-info-meta {
+  font-size: 12px;
+  color: var(--warna-teks-muting);
+  margin-bottom: 6px;
+}
+
+.badge-status {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 600;
+}
+.exp{background: #fee2e2; color: #ef4444;}
+.warn{background: #fef3c7; color: #d97706;}
+.sedikit{background: #ffedd5; color: #f97316;}
+.aman-badge{background: #d1fae5; color: #065f46;}
+
+.badge-penggunaan {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.status-simpan { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+.status-pakai { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+
+.no-urut{
+  font-weight: 700; 
+  color: var(--warna-teks-muting); 
+  min-width: 20px;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.filter-row{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.warna-kustom{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0;
+  font-size: 12px;
+}
+.warna-kustom input[type="color"] {
+  width: 40px;
+  height: 24px;
+  padding: 0;
+  cursor: pointer;
+}
+
+a.link-barang{
+  color: #0d9488;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.log-container {
+  max-height: 120px;
+  overflow-y: auto;
+  background: #f8fafc;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  border: 1px solid var(--warna-batas);
+}
+.log-item {
+  padding: 3px 0;
+  border-bottom: 1px dashed #e2e8f0;
+  color: #475569;
+}
+
+@media print{
+  button, .card-config, #formArea, .card-filter, #reader {display: none !important;}
+  .card {box-shadow: none; border: 1px solid #eee;}
+}
+</style>
+</head>
+<body>
+<div class="latar-buram">
+<div class="wadah">
+
+<h1>STOK BARANG SANTIKA</h1>
+
+<!-- ==========================================
+     SEKSI 1: BARIS ATAS (STATISTIK UTAMA)
+     ========================================== -->
+<div class="grid-statistik">
+  <div class="card stat"><h3 id="jml">0</h3><div>Total Jenis</div></div>
+  <div class="card stat"><h3 id="statSimpan" style="color: #475569;">0</h3><div>Disimpan</div></div>
+  <div class="card stat"><h3 id="statPakai" style="color: #0284c7;">0</h3><div>Sedang Dipakai</div></div>
+  <div class="card stat"><h3 id="akanExp" style="color: #d97706;">0</h3><div>Akan Exp</div></div>
+  <div class="card stat"><h3 id="expired" style="color: #ef4444;">0</h3><div>Sudah Exp</div></div>
+  <div class="card stat"><h3 id="nilaiTotal" style="color: #10b981;">Rp 0</h3><div>Nilai Stok</div></div>
+</div>
+
+<!-- ==========================================
+     SEKSI 2: BARIS TENGAH (FORM INPUT & UTILITAS)
+     ========================================== -->
+<div class="layout-tengah">
+  
+  <!-- KOLOM KIRI: Khusus Form Registrasi Produk -->
+  <div class="area-kiri">
+    <div class="card" id="formArea">
+      <h4 id="formJudul">📝 Tambah / Ubah Data Barang</h4>
+      <input type="hidden" id="indeksEdit" value="">
+
+      <div class="form-group">
+        <label>Scan Barcode / Kode SKU</label>
+        <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;">
+          <input id="sku" placeholder="Arahkan kamera atau ketik...">
+          <button type="button" onclick="toggleScanner()" style="background:#0f172a; color:white; margin:0;">📷 Scan</button>
+        </div>
+      </div>
+      <div id="reader" style="width: 100%; max-width: 350px; margin: 8px auto; display: none; border-radius: 8px; overflow: hidden;"></div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Nama Barang *</label>
+          <input id="nama" placeholder="Nama produk">
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <select id="kategori">
+            <option value="">Pilih Kategori</option>
+            <option>Dapur</option><option>Obat</option><option>Kebersihan</option>
+            <option>Elektronik</option><option>Kecantikan</option><option>Perawatan</option><option>Lainnya</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Jumlah Stok</label>
+          <input id="jumlah" type="number" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Batas Minim Stok</label>
+          <input id="stokMin" type="number" min="0" placeholder="0">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Harga Satuan (Rp)</label>
+          <input id="harga" type="number" min="0" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label>Lokasi Penyimpanan</label>
+          <input id="lokasi" placeholder="Lokasi rak/lemari">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Status Kondisi / Penggunaan Barang</label>
+        <select id="statusPenggunaan">
+          <option value="Disimpan">Disimpan (Stok Gudang)</option>
+          <option value="Digunakan">Sedang Digunakan (Aktif)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Link Barang (Opsional)</label>
+        <input id="linkBarang" type="url" placeholder="https://...">
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Tanggal Beli</label>
+          <input type="date" id="beli">
+        </div>
+        <div class="form-group">
+          <label>Tanggal Kadaluarsa</label>
+          <input type="date" id="exp">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Keterangan Tambahan</label>
+        <textarea id="keterangan" rows="1" placeholder="Catatan singkat..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Foto Barang</label>
+        <input type="file" id="foto" accept="image/*" style="padding:4px;">
+      </div>
+
+      <div style="margin-top: 6px;">
+        <button class="btn-simpan" onclick="prosesSimpan()">✨ Simpan Barang</button>
+        <button class="btn-batal" onclick="batalEdit()" style="display:none" id="tombolBatal">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KOLOM KANAN: Pengaturan Tampilan & Log Aktivitas -->
+  <div class="area-kanan">
+    <div class="card card-config">
+      <h4>⚙️ Pengaturan & Backup</h4>
+      <div class="form-group">
+        <label>Tema Warna</label>
+        <select id="pilihTema" onchange="terapkanTema()">
+          <option value="biru">Default Biru</option>
+          <option value="hijau">Fresh Hijau</option>
+          <option value="merah">Elegant Merah</option>
+          <option value="ungu">Royal Ungu</option>
+          <option value="gelap">Mode Gelap</option>
+          <option value="kustom">Warna Sendiri</option>
+        </select>
+      </div>
+      <div id="opsiKustom" style="display:none; background: #f1f5f9; padding: 6px; border-radius: 8px; margin-bottom:10px;">
+        <div class="warna-kustom"><span>Warna Utama</span> <input type="color" id="warnaUtama" value="#2563eb" oninput="terapkanKustom()"></div>
+        <div class="warna-kustom"><span>Latar</span> <input type="color" id="warnaLatar" value="#f3f4f6" oninput="terapkanKustom()"></div>
+        <div class="warna-kustom"><span>Kartu</span> <input type="color" id="warnaKartu" value="#ffffff" oninput="terapkanKustom()"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Gambar Latar Belakang</label>
+        <input type="file" id="fotoLatar" accept="image/*" onchange="gantiLatar()" style="padding: 4px; font-size:11px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+          <input type="range" min="0" max="1" step="0.1" value="0.85" id="transparansi" oninput="aturTransparansi()">
+          <button onclick="hapusLatar()" style="padding:3px 6px; font-size:10px; margin:0; background:#ef4444; color:white;">Hapus</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; border-top: 1px dashed #cbd5e1; padding-top:10px;">
+        <button class="btn-edit" onclick="eksporJSON()" style="font-size:11px; margin:0; width:100%;">💾 Cadangkan</button>
+        <input type="file" id="fileJSON" accept=".json" onchange="imporJSON()" style="display:none">
+        <button class="btn-batal" onclick="document.getElementById('fileJSON').click()" style="font-size:11px; margin:0; width:100%;">📂 Pulihkan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h4>📜 Riwayat Aktivitas</h4>
+      <div class="log-container" id="logContainer"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==========================================
+     SEKSI 3: BARIS BAWAH (PENCARIAN & DAFTAR UTAMA)
+     ========================================== -->
+<div class="card card-filter">
+  <h4>🔍 Manajemen & Pencarian Data</h4>
+  <div class="filter-row">
+    <input id="cari" placeholder="Cari nama atau barcode..." onkeyup="render()">
+    <select id="filterKategori" onchange="render()">
+      <option value="">Semua Kategori</option>
+      <option>Dapur</option><option>Obat</option><option>Kebersihan</option>
+      <option>Elektronik</option><option>Kecantikan</option><option>Perawatan</option><option>Lainnya</option>
+    </select>
+    <select id="filterPenggunaan" onchange="render()">
+      <option value="">Semua Status Pakai</option>
+      <option value="Disimpan">Disimpan (Stok)</option>
+      <option value="Digunakan">Sedang Digunakan</option>
+    </select>
+    <select id="filterStatus" onchange="render()">
+      <option value="">Semua Kondisi Exp</option>
+      <option>Aman</option><option>Akan kadaluarsa</option><option>Kadaluarsa</option><option>Stok sedikit</option>
+    </select>
+    <select id="pilihanUrut" onchange="render()">
+      <option value="nama">Urut: Nama A-Z</option>
+      <option value="jumlah">Urut: Jumlah Terbanyak</option>
+      <option value="exp">Urut: Exp Terdekat</option>
+      <option value="nilai">Urut: Nilai Tertinggi</option>
+    </select>
+  </div>
+  <div style="margin-top: 8px;">
+    <button class="btn-cetak" onclick="window.print()">🖨️ Cetak Laporan</button>
+    <button class="btn-cetak" style="background: #0284c7;" onclick="eksporCSV()">📤 Ekspor Excel (CSV)</button>
+  </div>
+</div>
+
+<div class="card">
+  <h4>📋 Daftar Inventaris Barang</h4>
+  <div id="list"></div>
+</div>
+
+</div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('inventaris_pro') || '[]');
+let riwayat = JSON.parse(localStorage.getItem('inventaris_log') || '[]');
+let html5QrcodeScanner = null;
+
+function mintaIzinNotifikasi() {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
+}
+
+function kirimNotifikasi(judul, pesan) {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification(judul, { body: pesan, icon: 'https://via.placeholder.com/128' });
+  }
+}
+
+function tambahLog(pesan) {
+  const waktu = new Date().toLocaleString('id-ID', {hour12:false});
+  riwayat.unshift(`[${waktu}] ${pesan}`);
+  if(riwayat.length > 50) riwayat.pop();
+  localStorage.setItem('inventaris_log', JSON.stringify(riwayat));
+  muatLog();
+}
+
+function muatLog() {
+  const box = document.getElementById('logContainer');
+  box.innerHTML = riwayat.map(x => `<div class="log-item">${x}</div>`).join('') || 'Belum ada aktivitas.';
+}
+
+function toggleScanner() {
+  const areaScan = document.getElementById('reader');
+  if (areaScan.style.display === 'none') {
+    areaScan.style.display = 'block';
+    html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: {width: 250, height: 150} });
+    html5QrcodeScanner.render((text) => {
+      document.getElementById('sku').value = text;
+      tambahLog(`Barcode terscan: ${text}`);
+      html5QrcodeScanner.clear();
+      areaScan.style.display = 'none';
+      
+      const itemAda = data.find(x => x.sku === text);
+      if(itemAda) {
+        document.getElementById('cari').value = text;
+        render();
+        alert(`Barang ditemukan: ${itemAda.nama}. Jumlah saat ini: ${itemAda.jumlah}`);
+      }
+    });
+  } else {
+    html5QrcodeScanner.clear();
+    areaScan.style.display = 'none';
+  }
+}
+
+function terapkanTema() {
+  const pilih = document.getElementById('pilihTema').value;
+  const root = document.documentElement;
+  const opsiKustom = document.getElementById('opsiKustom');
+
+  if (pilih === 'kustom') {
+    opsiKustom.style.display = 'block';
+    terapkanKustom();
+    return;
+  }
+  opsiKustom.style.display = 'none';
+
+  const tema = {
+    biru: {utama:'#2563eb', latar:'#f8fafc', kartu:'#ffffff', teks:'#0f172a', batas:'#e2e8f0'},
+    hijau: {utama:'#10b981', latar:'#f0fdf4', kartu:'#ffffff', teks:'#064e3b', batas:'#bbf7d0'},
+    merah: {utama:'#ef4444', latar:'#fef2f2', kartu:'#ffffff', teks:'#7f1d1d', batas:'#fecaca'},
+    ungu: {utama:'#8b5cf6', latar:'#faf5ff', kartu:'#ffffff', teks:'#4c1d95', batas:'#e9d5ff'},
+    gelap: {utama:'#3b82f6', latar:'#0f172a', kartu:'#1e293b', teks:'#f1f5f9', batas:'#334155'}
+  }[pilih];
+
+  root.style.setProperty('--warna-utama', tema.utama);
+  root.style.setProperty('--warna-latar', tema.latar);
+  root.style.setProperty('--warna-kartu', tema.kartu);
+  root.style.setProperty('--warna-teks', tema.teks);
+  root.style.setProperty('--warna-batas', tema.batas);
+
+  document.getElementById('warnaUtama').value = tema.utama;
+  document.getElementById('warnaLatar').value = tema.latar;
+  document.getElementById('warnaKartu').value = tema.kartu;
+  simpanPengaturan();
+}
+
+function terapkanKustom() {
+  const root = document.documentElement;
+  root.style.setProperty('--warna-utama', document.getElementById('warnaUtama').value);
+  root.style.setProperty('--warna-latar', document.getElementById('warnaLatar').value);
+  root.style.setProperty('--warna-kartu', document.getElementById('warnaKartu').value);
+  simpanPengaturan();
+}
+
+function gantiLatar() {
+  const file = document.getElementById('fotoLatar').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.documentElement.style.setProperty('--gambar-latar', `url(${e.target.result})`);
+    simpanPengaturan();
+  };
+  reader.readAsDataURL(file);
+}
+
+function hapusLatar() {
+  document.documentElement.style.setProperty('--gambar-latar', 'none');
+  document.getElementById('fotoLatar').value = '';
+  simpanPengaturan();
+}
+
+function aturTransparansi() {
+  document.documentElement.style.setProperty('--buram-latar', document.getElementById('transparansi').value);
+  simpanPengaturan();
+}
+
+function simpanPengaturan() {
+  const p = {
+    mode: document.getElementById('pilihTema').value,
+    utama: document.getElementById('warnaUtama').value,
+    latar: document.getElementById('warnaLatar').value,
+    kartu: document.getElementById('warnaKartu').value,
+    latarGambar: getComputedStyle(document.documentElement).getPropertyValue('--gambar-latar'),
+    transparansi: document.getElementById('transparansi').value
+  };
+  localStorage.setItem('pengaturan_tema', JSON.stringify(p));
+}
+
+function muatPengaturan() {
+  const simpan = localStorage.getItem('pengaturan_tema');
+  if (!simpan) return terapkanTema();
+  const p = JSON.parse(simpan);
+  document.getElementById('pilihTema').value = p.mode;
+  document.getElementById('warnaUtama').value = p.utama;
+  document.getElementById('warnaLatar').value = p.latar;
+  document.getElementById('warnaKartu').value = p.kartu;
+  document.documentElement.style.setProperty('--gambar-latar', p.latarGambar);
+  document.getElementById('transparansi').value = p.transparansi;
+  
+  if (p.mode === 'kustom') {
+    document.getElementById('opsiKustom').style.display = 'block';
+    terapkanKustom();
+  } else {
+    terapkanTema();
+  }
+}
+
+function save() { localStorage.setItem('inventaris_pro', JSON.stringify(data)); }
+
+function cekStatus(exp, jumlah, stokMin) {
+  let info = [];
+  if (stokMin > 0 && jumlah <= stokMin) info.push('Stok sedikit');
+  if (!exp) return info.length ? info.join(' • ') : 'Aman';
+  
+  const hari = Math.ceil((new Date(exp) - new Date()) / 86400000);
+  if (hari < 0) info.push('Kadaluarsa');
+  else if (hari <= 30) info.push(`Sisa ${hari} hari`);
+  else info.push('Aman');
+  
+  return info.join(' • ');
+}
+
+function ubahStokCepat(indeks, angka) {
+  const sblm = data[indeks].jumlah;
+  data[indeks].jumlah = Math.max(0, sblm + angka);
+  tambahLog(`Aksi cepat: Stok "${data[indeks].nama}" diubah dari ${sblm} -> ${data[indeks].jumlah}`);
+  
+  if(data[indeks].stokMin > 0 && data[indeks].jumlah <= data[indeks].stokMin) {
+    kirimNotifikasi("⚠️ Peringatan Stok", `Stok [ ${data[indeks].nama} ] menipis! Sisa ${data[indeks].jumlah}`);
+  }
+  
+  save(); render();
+}
+
+function prosesSimpan() {
+  const indeks = document.getElementById('indeksEdit').value;
+  const file = document.getElementById('foto').files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = e => simpanData(e.target.result, indeks);
+    reader.readAsDataURL(file);
+  } else {
+    simpanData(indeks !== '' ? data[indeks].foto : '', indeks);
+  }
+}
+
+function simpanData(gambar, indeks) {
+  const namaVal = document.getElementById('nama').value.trim();
+  if (!namaVal) return alert('Nama barang wajib diisi');
+  
+  const b = {
+    sku: document.getElementById('sku').value.trim(),
+    nama: namaVal, 
+    kategori: document.getElementById('kategori').value, 
+    lokasi: document.getElementById('lokasi').value,
+    jumlah: Number(document.getElementById('jumlah').value || 0), 
+    stokMin: Number(document.getElementById('stokMin').value || 0), 
+    harga: Number(document.getElementById('harga').value || 0),
+    statusPakai: document.getElementById('statusPenggunaan').value,
+    link: document.getElementById('linkBarang').value.trim(), 
+    beli: document.getElementById('beli').value, 
+    exp: document.getElementById('exp').value, 
+    keterangan: document.getElementById('keterangan').value, 
+    foto: gambar
+  };
+  
+  if (indeks === '') {
+    data.push(b);
+    tambahLog(`Menambahkan barang baru: "${b.nama}" (${b.statusPakai}) sebanyak ${b.jumlah} item.`);
+  } else {
+    tambahLog(`Mengubah data barang "${data[indeks].nama}" -> "${b.nama}"`);
+    data[indeks] = b;
+  }
+  save(); resetForm(); render();
+}
+
+function resetForm() {
+  document.getElementById('sku').value = '';
+  document.getElementById('nama').value = '';
+  document.getElementById('kategori').value = '';
+  document.getElementById('lokasi').value = '';
+  document.getElementById('jumlah').value = '';
+  document.getElementById('stokMin').value = '';
+  document.getElementById('harga').value = '';
+  document.getElementById('statusPenggunaan').value = 'Disimpan';
+  document.getElementById('linkBarang').value = '';
+  document.getElementById('beli').value = '';
+  document.getElementById('exp').value = '';
+  document.getElementById('keterangan').value = '';
+  document.getElementById('foto').value = '';
+  document.getElementById('indeksEdit').value = ''; 
+  document.getElementById('formJudul').textContent = '📝 Tambah / Ubah Data Barang'; 
+  document.getElementById('tombolBatal').style.display = 'none';
+}
+
+function edit(i) {
+  const b = data[i]; 
+  document.getElementById('indeksEdit').value = i;
+  document.getElementById('sku').value = b.sku || '';
+  document.getElementById('nama').value = b.nama; 
+  document.getElementById('kategori').value = b.kategori; 
+  document.getElementById('lokasi').value = b.lokasi;
+  document.getElementById('jumlah').value = b.jumlah; 
+  document.getElementById('stokMin').value = b.stokMin || 0; 
+  document.getElementById('harga').value = b.harga || 0;
+  document.getElementById('statusPenggunaan').value = b.statusPakai || 'Disimpan';
+  document.getElementById('linkBarang').value = b.link || ''; 
+  document.getElementById('beli').value = b.beli || ''; 
+  document.getElementById('exp').value = b.exp || ''; 
+  document.getElementById('keterangan').value = b.keterangan || '';
+  
+  document.getElementById('formJudul').textContent = '📝 Ubah Data Barang'; 
+  document.getElementById('tombolBatal').style.display = 'inline-block';
+  window.scrollTo({top:0, behavior: 'smooth'});
+}
+
+function hapus(i) {
+  if (confirm(`Hapus barang "${data[i].nama}" dari sistem?`)) {
+    tambahLog(`Menghapus barang: "${data[i].nama}"`);
+    data.splice(i,1); save(); render();
+  }
+}
+
+function jalankanPengurutan(arr, cara) {
+  return arr.sort((a,b) => {
+    if (cara === 'nama') return a.nama.localeCompare(b.nama);
+    if (cara === 'jumlah') return b.jumlah - a.jumlah;
+    if (cara === 'nilai') return (b.jumlah*b.harga) - (a.jumlah*a.harga);
+    if (cara === 'exp') return new Date(a.exp||'9999-12-31') - new Date(b.exp||'9999-12-31');
+  });
+}
+
+function eksporCSV() {
+  let csv = 'No,SKU/Barcode,Nama,Kategori,Lokasi,Status Pakai,Jumlah,Harga,Total,Link,Tanggal Beli,Tanggal Exp,Status Kondisi,Keterangan\n';
+  data.forEach((x,i) => {
+    csv += `${i+1},"${x.sku||''}","${x.nama}","${x.kategori}","${x.lokasi}","${x.statusPakai||'Disimpan'}",${x.jumlah},${x.harga},${x.jumlah*x.harga},"${x.link||''}","${x.beli||''}","${x.exp||''}","${cekStatus(x.exp,x.jumlah,stokMin)}","${x.keterangan||''}"\n`;
+  });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'})); a.download = 'inventaris_santika.csv'; a.click();
+}
+
+function eksporJSON() {
+  const backup = JSON.stringify({ data, riwayat });
+  const a = document.createElement('a'); 
+  a.href = URL.createObjectURL(new Blob([backup], {type:'application/json'})); 
+  a.download = `BACKUP_STOK_SANTIKA_${new Date().toISOString().slice(0,10)}.json`; 
+  a.click();
+  tambahLog("Melakukan backup sistem ke file JSON.");
+}
+
+function imporJSON() {
+  const file = document.getElementById('fileJSON').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parse = JSON.parse(e.target.result);
+      if(parse.data) {
+        data = parse.data;
+        riwayat = parse.riwayat || [];
+        save(); localStorage.setItem('inventaris_log', JSON.stringify(riwayat));
+        render(); muatLog();
+        alert('Data Sukses Dipulihkan!');
+        tambahLog("Sistem berhasil direstore dari file cadangan JSON.");
+      } else { alert('Format data file backup salah.'); }
+    } catch(err) { alert('Gagal membaca file backup.'); }
+  };
+  reader.readAsText(file);
+}
+
+function render() {
+  const kataKunci = document.getElementById('cari').value.toLowerCase();
+  const kat = document.getElementById('filterKategori').value;
+  const filterPakai = document.getElementById('filterPenggunaan').value;
+  const stat = document.getElementById('filterStatus').value;
+  const caraUrut = document.getElementById('pilihanUrut').value;
+
+  let hasil = data.filter(x => 
+    (x.nama.toLowerCase().includes(kataKunci) || (x.sku && x.sku.includes(kataKunci))) &&
+    (!kat || x.kategori === kat) &&
+    (!filterPakai || (x.statusPakai || 'Disimpan') === filterPakai) &&
+    (!stat || cekStatus(x.exp,x.jumlah,x.stokMin).toLowerCase().includes(stat.toLowerCase()))
+  );
+  
+  hasil = jalankanPengurutan(hasil, caraUrut);
+
+  let akan = 0, kadaluarsa = 0, total = 0, jmlSimpan = 0, jmlPakai = 0;
+  const containerList = document.getElementById('list');
+  containerList.innerHTML = '';
+  
+  if (hasil.length === 0) {
+    containerList.innerHTML = `<div style="text-align:center; padding: 20px; color: var(--warna-teks-muting); font-size:13px;">Data tidak ditemukan atau inventaris masih kosong.</div>`;
+  }
+
+  data.forEach(x => {
+    const s = cekStatus(x.exp, x.jumlah, x.stokMin);
+    if (s.includes('Sisa')) akan++;
+    if (s.includes('Kadaluarsa')) kadaluarsa++;
+    if ((x.statusPakai || 'Disimpan') === 'Digunakan') jmlPakai++; else jmlSimpan++;
+  });
+
+  hasil.forEach((x,no) => {
+    const s = cekStatus(x.exp, x.jumlah, x.stokMin);
+    total += x.jumlah * x.harga;
+
+    const tautan = x.link ? ` • 🔗 <a href="${x.link}" target="_blank" class="link-barang" style="font-size:12px;">Link Barang</a>` : '';
+    const infoSku = x.sku ? `<span style="color:var(--warna-teks-muting); font-weight:normal; font-size:11px;">[SKU: ${x.sku}]</span>` : '';
+    
+    let badgeClass = 'aman-badge';
+    if (s.includes('Kadaluarsa')) badgeClass = 'exp';
+    else if (s.includes('Sisa')) badgeClass = 'warn';
+    else if (s.includes('Stok')) badgeClass = 'sedikit';
+
+    const statusPakaiSistem = x.statusPakai || 'Disimpan';
+    const kelasBadgePakai = statusPakaiSistem === 'Digunakan' ? 'status-pakai' : 'status-simpan';
+    const labelBadgePakai = statusPakaiSistem === 'Digunakan' ? '🔄 Sedang Digunakan' : '📦 Disimpan';
+
+    containerList.innerHTML += `
+    <div class="item">
+      <div class="no-urut">${no+1}.</div>
+      <img src="${x.foto||'https://via.placeholder.com/80'}" alt="Foto">
+      <div style="flex:1;">
+        <div class="item-info-title">${x.nama} ${infoSku}</div>
+        <div class="item-info-meta">${x.kategori || 'Tanpa Kategori'} &nbsp;•&nbsp; 📍 ${x.lokasi || 'Tanpa Lokasi'} ${tautan}</div>
+        
+        <div style="font-size:12px; margin-bottom: 4px;">
+          Harga: Rp ${x.harga.toLocaleString('id-ID')} &nbsp;•&nbsp; Total: <span style="color:#10b981; font-weight:600;">Rp ${(x.jumlah*x.harga).toLocaleString('id-ID')}</span>
+        </div>
+
+        <div style="font-size:11px; color: var(--warna-teks-muting); margin-bottom: 6px;">
+          Tgl Beli: ${x.beli||'-'} &nbsp;•&nbsp; Exp: ${x.exp||'-'}
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:4px;">
+          <div style="display:inline-flex; align-items:center; gap:4px; background: #f1f5f9; padding: 2px 4px; border-radius:6px; border:1px solid var(--warna-batas);">
+            <span style="font-size:12px; font-weight:500;">Stok: <b>${x.jumlah}</b></span>
+            <button class="btn-aksi-stok btn-minus" onclick="ubahStokCepat(${data.indexOf(x)}, -1)">-</button>
+            <button class="btn-aksi-stok btn-plus" onclick="ubahStokCepat(${data.indexOf(x)}, 1)">+</button>
+          </div>
+          <span class="badge-penggunaan ${kelasBadgePakai}">${labelBadgePakai}</span>
+          <span class="badge-status ${badgeClass}">${s}</span>
+        </div>
+        
+        ${x.keterangan ? `<div style="margin-top:6px; font-size:11px; color:var(--warna-teks-muting); background:#f8fafc; padding:5px 8px; border-radius:6px; border-left: 3px solid var(--warna-utama);">${x.keterangan}</div>` : ''}
+        
+        <div style="margin-top:8px; display:flex; gap:12px;">
+          <a href="javascript:void(0)" style="font-size:11px; color:var(--warna-utama); font-weight:600; text-decoration:none;" onclick="edit(${data.indexOf(x)})">✏️ Ubah</a>
+          <a href="javascript:void(0)" style="font-size:11px; color:#ef4444; font-weight:600; text-decoration:none;" onclick="hapus(${data.indexOf(x)})">🗑️ Hapus</a>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('jml').textContent = data.length;
+  document.getElementById('statSimpan').textContent = jmlSimpan;
+  document.getElementById('statPakai').textContent = jmlPakai;
+  document.getElementById('akanExp').textContent = akan;
+  document.getElementById('expired').textContent = kadaluarsa;
+  document.getElementById('nilaiTotal').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+}
+
+function periksaKondisiKritis() {
+  let expCount = 0;
+  let tipisCount = 0;
+  data.forEach(x => {
+    const s = cekStatus(x.exp, x.jumlah, x.stokMin);
+    if(s.includes('Kadaluarsa')) expCount++;
+    if(s.includes('Stok sedikit')) tipisCount++;
+  });
+  if (expCount > 0 || tipisCount > 0) {
+    kirimNotifikasi("🔔 Laporan Inventaris", `Ada ${expCount} barang kadaluarsa dan ${tipisCount} barang berstok tipis hari ini!`);
+  }
+}
+
+mintaIzinNotifikasi();
+muatPengaturan();
+muatLog();
+render();
+setTimeout(periksaKondisiKritis, 2000);
+</script>
+</body>
+</html>
