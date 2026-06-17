@@ -630,7 +630,7 @@ function toggleScanner() {
       } else {
         resetForm();
         document.getElementById('sku').value = text;
-        alert(`ℹ️ Barcode baru terdeteksi. Silakan isi nama dan detail untuk mendaftarkan produk baru ini.`);
+        alert(`ℹ️ Barcode baru terdeteksi. Silakan isi nama and detail untuk mendaftarkan produk baru ini.`);
       }
     });
   } else {
@@ -793,9 +793,9 @@ function simpanData(gambar, indeks) {
   
   if (indeks === '') {
     data.push(b);
-    tambahLog(`Menambahkan barang baru: "${b.nama}" (${b.statusPakai}) sebanyak ${b.jumlah} item.`);
+    tambahLog("Menambahkan barang baru: \"" + b.nama + "\" sebanyak " + b.jumlah + " item.");
   } else {
-    tambahLog(`Mengubah data barang "${data[indeks].nama}" -> "${b.nama}"`);
+    tambahLog("Mengubah data barang \"" + data[indeks].nama + "\" -> \"" + b.nama + "\"");
     data[indeks] = b;
   }
   save(); resetForm(); render();
@@ -841,11 +841,45 @@ function edit(i) {
   window.scrollTo({top:0, behavior: 'smooth'});
 }
 
+/* KODE PERBAIKAN: Fungsi Tambahan yang Hilang Sempat Terhapus */
+function batalEdit() {
+  resetForm();
+}
+
 function hapus(i) {
-  if (confirm(`Hapus barang "${data[i].nama}" dari sistem?`)) {
-    tambahLog(`Menghapus barang: "${data[i].nama}"`);
+  if (confirm("Hapus barang \"" + data[i].nama + "\" dari sistem?")) {
+    tambahLog("Menghapus barang: \"" + data[i].nama + "\"");
     data.splice(i,1); save(); render();
   }
+}
+
+function eksporJSON() {
+  const backup = JSON.stringify({ data, riwayat });
+  const a = document.createElement('a'); 
+  a.href = URL.createObjectURL(new Blob([backup], {type:'application/json'})); 
+  a.download = "BACKUP_STOK_SANTIKA_" + new Date().toISOString().slice(0,10) + ".json"; 
+  a.click();
+  tambahLog("Melakukan backup sistem ke file JSON.");
+}
+
+function imporJSON() {
+  const file = document.getElementById('fileJSON').files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parse = JSON.parse(e.target.result);
+      if(parse.data) {
+        data = parse.data;
+        riwayat = parse.riwayat || [];
+        save(); localStorage.setItem('inventaris_log', JSON.stringify(riwayat));
+        render(); muatLog();
+        alert('Data Sukses Dipulihkan!');
+        tambahLog("Sistem berhasil direstore dari file cadangan JSON.");
+      } else { alert('Format data file backup salah.'); }
+    } catch(err) { alert('Gagal membaca file backup.'); }
+  };
+  reader.readAsText(file);
 }
 
 function jalankanPengurutan(arr, cara) {
